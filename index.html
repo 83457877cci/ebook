@@ -11,8 +11,9 @@
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#243b4c;color:#fff;flex:none}
 h1{font-weight:600;font-size:clamp(16px,2.1vw,20px);margin:0;line-height:1.45}
 #modeLabel{font-size:12px;opacity:.8;white-space:nowrap}
-#viewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;scrollbar-width:thin}
-#space{display:flex;justify-content:center;align-items:center;min-width:100%;min-height:100%;padding:16px;}
+#viewport{flex:1;min-height:0;min-width:0;overflow:hidden;overscroll-behavior:contain;position:relative;scrollbar-width:thin}
+#viewport.zoomed{overflow:scroll}
+#space{display:flex;justify-content:center;align-items:center;min-width:0;min-height:0;padding:16px;}
 #book{width:calc(var(--pw)*2);height:var(--ph);position:relative;flex:none;perspective:calc(var(--pw)*4);isolation:isolate;touch-action:pan-y}
 #book.single{width:var(--pw)}
 #book.zoomed{touch-action:auto}
@@ -47,7 +48,7 @@ button:hover,a.control:hover{background:#edf4f8;border-color:#95aebe}button:disa
 input{width:62px;text-align:center;padding:5px}input::-webkit-inner-spin-button{appearance:none}
 #zoomText{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
 .sep{width:1px;height:25px;background:#d5dde3;margin:0 3px}
-#hint{font-size:12px;color:#4a6374;text-align:center;margin-top:6px;min-height:16px}
+#hint{font-size:12px;color:#4a6374;text-align:center;margin-top:6px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fullscreen{white-space:nowrap}
 @media(max-width:720px){header{padding:9px 12px}#modeLabel{display:none}#space{padding:8px}footer{padding-left:5px;padding-right:5px}button,a.control{font-size:12px;padding:7px 8px;min-height:34px}.sep{display:none}.toolbar{gap:5px}.group{gap:3px}input{width:49px;min-height:34px}#hint{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.turn{transition-duration:.01s}}
@@ -104,6 +105,8 @@ function navTarget(dir){
  const n=(a||b)-1;return valid(n)?(n===1?1:n-n%2):null;
 }
 function dimensions(){
+ // 原始尺寸閱讀時不出現捲動條；放大時固定使用捲動區，避免尺寸反覆變化。
+ viewport.classList.toggle("zoomed",zoom>1);
  const pad=innerWidth<=720?16:32;
  const w=Math.max(100,viewport.clientWidth-pad),h=Math.max(100,viewport.clientHeight-pad);
  const autoSingle=w<2*h*ratio*.78||innerWidth<=720;
@@ -112,10 +115,10 @@ function dimensions(){
  const pw=Math.max(80,Math.floor(base*zoom)), ph=Math.round(pw/ratio);
  document.documentElement.style.setProperty("--pw",pw+"px");document.documentElement.style.setProperty("--ph",ph+"px");
  book.classList.toggle("single",single);book.classList.toggle("zoomed",zoom>1);
- space.style.width=Math.max(viewport.clientWidth,pw*(single?1:2)+pad)+"px";
- space.style.height=Math.max(viewport.clientHeight,ph+pad)+"px";
+ space.style.width=zoom===1?"100%":Math.max(viewport.clientWidth,pw*(single?1:2)+pad)+"px";
+ space.style.height=zoom===1?"100%":Math.max(viewport.clientHeight,ph+pad)+"px";
  $("mode").textContent=single?"雙頁":"單頁";
- $("modeLabel").textContent=single?"單頁・高畫質":"雙頁・高畫質";
+ $("modeLabel").textContent=single?"單頁・高畫質穩定版":"雙頁・高畫質穩定版";
 }
 function render(){
  const [a,b]=spread(selected);
@@ -197,7 +200,8 @@ book.addEventListener("pointerup",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.target.matches("input,button,a"))return;if(e.key==="ArrowRight"){e.preventDefault();flip(1)}else if(e.key==="ArrowLeft"){e.preventDefault();flip(-1)}});
 let resizeTimer;const resize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(layout,70)};
-window.addEventListener("resize",resize);new ResizeObserver(resize).observe(viewport);
+// 僅在實際視窗大小變更時重新排版，不監控內部捲動區。
+window.addEventListener("resize",resize);
 layout();
 </script>
 </body>
