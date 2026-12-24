@@ -6,17 +6,19 @@
 <title>第9屆政府服務獎績效彙編電子書</title>
 <style>
 :root{color-scheme:light;--ink:#213644;--nav:#fff;--paper:#fafafa;--bg:#dce4ea;--accent:#175b79;--pw:440px;--ph:622px}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
-#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none;scrollbar-width:none;-ms-overflow-style:none}body{font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#app{position:fixed;inset:0;width:auto;height:auto;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#243b4c;color:#fff;flex:none}
 h1{font-weight:600;font-size:clamp(16px,2.1vw,20px);margin:0;line-height:1.45}
 #modeLabel{font-size:12px;opacity:.8;white-space:nowrap}
-#viewport{flex:1;min-height:0;min-width:0;overflow:hidden;overscroll-behavior:contain;position:relative;scrollbar-width:thin}
-#viewport.zoomed{overflow:scroll}
-#space{display:flex;justify-content:center;align-items:center;min-width:0;min-height:0;padding:16px;}
-#book{width:calc(var(--pw)*2);height:var(--ph);position:relative;flex:none;perspective:calc(var(--pw)*4);isolation:isolate;touch-action:pan-y}
+#viewport{flex:1;min-height:0;min-width:0;overflow:hidden!important;overflow:clip!important;overscroll-behavior:contain;position:relative;scrollbar-width:none;-ms-overflow-style:none;overflow-anchor:none}
+#viewport.zoomed{overflow:auto!important;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#app::-webkit-scrollbar,#viewport::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#space{display:block;position:relative;min-width:0;min-height:0;padding:0;overflow-anchor:none;}
+#book{width:calc(var(--pw)*2);height:var(--ph);position:absolute;top:0;left:0;touch-action:pan-y}
+#book.flipping{perspective:calc(var(--pw)*4);isolation:isolate}
 #book.single{width:var(--pw)}
-#book.zoomed{touch-action:auto}
+#book.zoomed{touch-action:auto;cursor:grab} #book.zoomed .slot[data-page]{cursor:grab} #book.dragging,#book.dragging .slot[data-page]{cursor:grabbing}
 .slot,.turn,.face{position:absolute;top:0;width:var(--pw);height:var(--ph)}
 .slot{overflow:hidden;background:#fff;box-shadow:0 6px 24px #203b4c30}
 .slot.left{left:0}.slot.right{left:var(--pw)}
@@ -50,7 +52,7 @@ input{width:62px;text-align:center;padding:5px}input::-webkit-inner-spin-button{
 .sep{width:1px;height:25px;background:#d5dde3;margin:0 3px}
 #hint{font-size:12px;color:#4a6374;text-align:center;margin-top:6px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fullscreen{white-space:nowrap}
-@media(max-width:720px){header{padding:9px 12px}#modeLabel{display:none}#space{padding:8px}footer{padding-left:5px;padding-right:5px}button,a.control{font-size:12px;padding:7px 8px;min-height:34px}.sep{display:none}.toolbar{gap:5px}.group{gap:3px}input{width:49px;min-height:34px}#hint{font-size:11px}}
+@media(max-width:720px){header{padding:9px 12px}#modeLabel{display:none}#space{padding:0}footer{padding-left:5px;padding-right:5px}button,a.control{font-size:12px;padding:7px 8px;min-height:34px}.sep{display:none}.toolbar{gap:5px}.group{gap:3px}input{width:49px;min-height:34px}#hint{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.turn{transition-duration:.01s}}
 </style>
 </head>
@@ -66,7 +68,7 @@ input{width:62px;text-align:center;padding:5px}input::-webkit-inner-spin-button{
 <div class="toolbar">
  <div class="group"><button id="first" title="首頁">首頁</button><button id="prev" aria-label="上一頁">‹ 上一頁</button><input type="number" id="pageNumber" min="1" max="126" value="1" aria-label="跳至頁碼"><span id="total">/ 126</span><button id="jump">跳頁</button><button class="primary" id="next" aria-label="下一頁">下一頁 ›</button><button id="last">末頁</button></div>
  <span class="sep"></span>
- <div class="group"><button id="minus" aria-label="縮小">−</button><button id="fit" title="還原至適合視窗"><span id="zoomText">100%</span></button><button id="plus" aria-label="放大">＋</button><button id="mode">單頁</button><button id="fullscreen">全螢幕</button><a id="original" class="control" target="_blank" rel="noopener">原圖</a><a class="control" href="book.pdf" download>PDF下載</a></div>
+ <div class="group"><button id="minus" aria-label="縮小">−</button><button id="fit" title="還原至適合視窗"><span id="zoomText">100%</span></button><button id="plus" aria-label="放大">＋</button><button id="mode">單頁</button></div><div class="group"><button id="animation" aria-pressed="true" title="切換仿真翻頁或純靜態閱讀">動畫：開</button><button id="fullscreen">全螢幕</button><a id="original" class="control" target="_blank" rel="noopener">原圖</a><a class="control" href="book.pdf" download>PDF下載</a></div>
 </div>
 <div id="hint" role="status" aria-live="polite"></div>
 </footer>
@@ -78,7 +80,7 @@ const CONFIG={title:"第9屆政府服務獎績效彙編電子書",totalPages:126
 const $=id=>document.getElementById(id);
 const book=$("book"), viewport=$("viewport"), space=$("space"), left=$("left"), right=$("right");
 const total=CONFIG.totalPages, ratio=CONFIG.pageWidth/CONFIG.pageHeight;
-let selected=1, zoom=1, mode="auto", single=false, animating=false, resizePending=false, gesture=null;
+let selected=1, zoom=1, mode="auto", single=false, animating=false, resizePending=false, gesture=null, animationEnabled=true;
 const pageURL=n=>CONFIG.path+CONFIG.prefix+String(n).padStart(3,"0")+CONFIG.extension;
 const valid=n=>Number.isInteger(n)&&n>=1&&n<=total;
 function spread(n,isSingle=single){
@@ -112,13 +114,18 @@ function dimensions(){
  const autoSingle=w<2*h*ratio*.78||innerWidth<=720;
  single=mode==="single"||(mode==="auto"&&autoSingle);
  const base=Math.min(w/(single?1:2),h*ratio,CONFIG.pageWidth);
- const pw=Math.max(80,Math.floor(base*zoom)), ph=Math.round(pw/ratio);
+ const pw=Math.max(2,Math.floor(base*zoom/2)*2), ph=Math.round(pw/ratio);
  document.documentElement.style.setProperty("--pw",pw+"px");document.documentElement.style.setProperty("--ph",ph+"px");
  book.classList.toggle("single",single);book.classList.toggle("zoomed",zoom>1);
- space.style.width=zoom===1?"100%":Math.max(viewport.clientWidth,pw*(single?1:2)+pad)+"px";
- space.style.height=zoom===1?"100%":Math.max(viewport.clientHeight,ph+pad)+"px";
+ const bw=pw*(single?1:2);
+ const sw=zoom===1?viewport.clientWidth:Math.max(viewport.clientWidth,bw+pad);
+ const sh=zoom===1?viewport.clientHeight:Math.max(viewport.clientHeight,ph+pad);
+ space.style.width=sw+"px";space.style.height=sh+"px";
+ // 書頁固定在整數座標，靜止時不使用 3D 繪圖層或置中變換。
+ book.style.left=Math.max(0,Math.floor((sw-bw)/2))+"px";
+ book.style.top=Math.max(0,Math.floor((sh-ph)/2))+"px";
  $("mode").textContent=single?"雙頁":"單頁";
- $("modeLabel").textContent=single?"單頁・高畫質穩定版":"雙頁・高畫質穩定版";
+ $("modeLabel").textContent=single?"單頁・高畫質 V4 無捲動軸":"雙頁・高畫質 V4 無捲動軸";
 }
 function render(){
  const [a,b]=spread(selected);
@@ -141,7 +148,7 @@ function update(){
  $("minus").disabled=zoom<=1;$("plus").disabled=zoom>=3;
  $("first").disabled=selected===1;$("last").disabled=selected===total;
  $("prev").disabled=!navTarget(-1);$("next").disabled=!navTarget(1);
- $("hint").textContent=(single?"第 "+selected+" 頁":a&&b?"第 "+a+"–"+b+" 頁":"第 "+(a||b)+" 頁")+" ｜ "+(zoom>1?"滑動閱讀放大頁面，點擊百分比還原":"點擊書頁或左右按鈕翻頁，＋ 放大閱讀");
+ $("hint").textContent=(single?"第 "+selected+" 頁":a&&b?"第 "+a+"–"+b+" 頁":"第 "+(a||b)+" 頁")+" ｜ "+(zoom>1?"拖曳或滑動閱讀放大頁面，點擊百分比還原":"點擊書頁或左右按鈕翻頁，＋ 放大閱讀");
  warm();
 }
 function center(){viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=0}
@@ -151,6 +158,8 @@ function makeFace(cls,n){const el=document.createElement("div");el.className="fa
 function flip(dir){
  if(animating)return;
  const dest=navTarget(dir);if(!dest)return;
+ if(!animationEnabled){jump(dest);return}
+ book.classList.add("flipping");
  const before=spread(selected),after=spread(dest);animating=true;
  let front,back;
  if(single){
@@ -165,7 +174,7 @@ function flip(dir){
  const turn=document.createElement("div");turn.className="turn "+(dir>0?"forward":"backward");
  turn.append(makeFace("front",front),makeFace("back",back));book.append(turn);
  let done=false;
- function finish(){if(done)return;done=true;turn.remove();selected=dest;animating=false;if(resizePending){resizePending=false;layout()}else render()}
+ function finish(){if(done)return;done=true;turn.remove();book.classList.remove("flipping");selected=dest;animating=false;if(resizePending){resizePending=false;layout()}else render()}
  turn.addEventListener("transitionend",finish,{once:true});
  requestAnimationFrame(()=>requestAnimationFrame(()=>turn.classList.add("go")));
  setTimeout(finish,850);
@@ -184,8 +193,25 @@ function submitPage(){const val=Number($("pageNumber").value);if(valid(val))jump
 $("jump").onclick=submitPage;$("pageNumber").addEventListener("keydown",e=>{if(e.key==="Enter"){submitPage();e.target.blur()}});
 $("plus").onclick=()=>setZoom(zoom+.25);$("minus").onclick=()=>setZoom(zoom-.25);$("fit").onclick=()=>setZoom(1);
 $("mode").onclick=()=>{if(animating)return;mode=single?"double":"single";zoom=1;layout()};
+$("animation").onclick=()=>{if(animating)return;animationEnabled=!animationEnabled;$("animation").textContent=animationEnabled?"動畫：開":"動畫：關";$("animation").setAttribute("aria-pressed",String(animationEnabled));layout()};
 $("fullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error()}catch(e){$("hint").textContent="此瀏覽器不支援全螢幕；可使用瀏覽器選單或加到主畫面。"}};
 document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=document.fullscreenElement?"離開全螢幕":"全螢幕";layout()});
+// 放大後可使用滑鼠拖曳移動頁面，手機維持原生觸控捲動；原生捲動軸永遠隱藏。
+let pan=null;
+book.addEventListener("pointerdown",e=>{
+ if(zoom<=1||e.pointerType!=="mouse"||e.button!==0)return;
+ pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+ book.classList.add("dragging");
+ try{book.setPointerCapture(e.pointerId)}catch{}
+ e.preventDefault();
+});
+book.addEventListener("pointermove",e=>{
+ if(!pan||pan.id!==e.pointerId)return;
+ viewport.scrollLeft=pan.left+pan.x-e.clientX;
+ viewport.scrollTop=pan.top+pan.y-e.clientY;
+});
+function endPan(e){if(pan&&pan.id===e.pointerId){pan=null;book.classList.remove("dragging")}}
+book.addEventListener("pointerup",endPan);book.addEventListener("pointercancel",endPan);book.addEventListener("lostpointercapture",endPan);
 book.addEventListener("pointerdown",e=>{if(zoom>1||animating||e.button>0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{book.setPointerCapture(e.pointerId)}catch{}});
 book.addEventListener("pointercancel",()=>gesture=null);
 book.addEventListener("pointerup",e=>{
@@ -199,8 +225,11 @@ book.addEventListener("pointerup",e=>{
  flip(e.clientX<rect.left+rect.width/2?-1:1);
 });
 document.addEventListener("keydown",e=>{if(e.target.matches("input,button,a"))return;if(e.key==="ArrowRight"){e.preventDefault();flip(1)}else if(e.key==="ArrowLeft"){e.preventDefault();flip(-1)}});
-let resizeTimer;const resize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(layout,70)};
+let resizeTimer,lastWindowSize="";
+function windowSize(){return $("app").clientWidth+"x"+$("app").clientHeight}
+const resize=()=>{const key=windowSize();if(key===lastWindowSize)return;lastWindowSize=key;clearTimeout(resizeTimer);resizeTimer=setTimeout(layout,150)};
 // 僅在實際視窗大小變更時重新排版，不監控內部捲動區。
+lastWindowSize=windowSize();
 window.addEventListener("resize",resize);
 layout();
 </script>
